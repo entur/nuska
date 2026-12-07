@@ -1,9 +1,0 @@
-{
-  "extends": [
-    "github>entur/ror-renovate-config"
-  ],
-  "baseBranchPatterns": [
-    "main"
-  ],
-  "separateMinorPatch": true
-}
