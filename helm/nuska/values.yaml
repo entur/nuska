@@ -14,8 +14,6 @@ resources:
   memLimit: "1500Mi"
   cpuRequest: "2"
   memRequest: "1000Mi"
-  xss: 512k
-  xmx: 1000m
 
 configMapMount:
   name: nuska-config
