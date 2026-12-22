@@ -21,3 +21,21 @@ configMapMount:
 image:
   identifier: <+artifacts.primary.image>
   imagePullPolicy: Always
+
+# JVM flags. templates/configmap.yaml writes them one per line to the jvm.args file, and the Dockerfile
+# ENTRYPOINT gives that file to java (java @file). A change here needs no new image. Quote a flag that
+# contains a space.
+jvm:
+  args:
+    - -Xss512k
+    - -Xmx1000m
+    - -XX:+UseParallelGC
+    - -XX:GCTimeRatio=4
+    - -XX:AdaptiveSizePolicyWeight=90
+    - -XX:MinHeapFreeRatio=20
+    - -XX:MaxHeapFreeRatio=40
+    - -XX:ActiveProcessorCount=2
+    - -Dspring.config.location=/etc/application-config/application.properties
+    - -Dfile.encoding=UTF-8
+  # Written after args. Set in env/values-kub-ent-*.yaml.
+  argsExtra: []
