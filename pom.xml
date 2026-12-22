@@ -28,6 +28,7 @@
 		<sonar-maven-plugin.version>5.9.0.7382</sonar-maven-plugin.version>
 		<openapi-generator-version>7.27.0</openapi-generator-version>
 		<swagger-annotations-jakarta.version>2.2.56</swagger-annotations-jakarta.version>
+		<janino.version>3.1.12</janino.version>
 
 	</properties>
 	<dependencies>
@@ -121,6 +122,7 @@
 		<dependency>
 			<groupId>org.codehaus.janino</groupId>
 			<artifactId>janino</artifactId>
+			<version>${janino.version}</version>
 			<scope>runtime</scope>
 		</dependency>
 
