@@ -9,4 +9,4 @@ COPY --from=builder /builder/extracted/dependencies/ ./
 COPY --from=builder /builder/extracted/spring-boot-loader/ ./
 COPY --from=builder /builder/extracted/snapshot-dependencies/ ./
 COPY --from=builder /builder/extracted/application/ ./
-ENTRYPOINT [ "/usr/bin/java", "-Xss512k", "-Xmx1000m", "-XX:+UseParallelGC", "-XX:GCTimeRatio=4", "-XX:AdaptiveSizePolicyWeight=90", "-XX:MinHeapFreeRatio=20", "-XX:MaxHeapFreeRatio=40", "-XX:ActiveProcessorCount=2", "-Dspring.config.location=/etc/application-config/application.properties", "-Dfile.encoding=UTF-8", "-jar", "application.jar" ]
+ENTRYPOINT [ "/usr/bin/java", "@/etc/application-config/jvm.args", "-jar", "application.jar" ]
