@@ -8,7 +8,7 @@ data:
     server.port={{ .Values.service.http.internalPort }}
 
     # Blobstore
-    blobstore.gcs.project.id=ent-nuska-dev
+    blobstore.gcs.project.id=ent-nuska-{{ .Values.env }}
     blobstore.gcs.nisaba.container.name={{ .Values.gcp.nisaba.exchangeBucketName }}
 
     # Actuator
