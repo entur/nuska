@@ -51,7 +51,8 @@ jobs:
   Openapi-lint:
     needs: [ maven-verify ]
     uses: entur/gha-api/.github/workflows/lint.yml@v6
-    secrets: inherit
+    secrets:
+      ENTUR_API_DATA_SA: ${{ secrets.ENTUR_API_DATA_SA }}
     with:
       path: 'src/main/resources/openapi/openapi.yaml'
       upload_to_bucket: ${{ github.repository_owner == 'entur' && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
@@ -59,7 +60,6 @@ jobs:
     if: github.repository_owner == 'entur' && github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: [ Openapi-lint ]
     uses: entur/gha-api/.github/workflows/publish.yml@v6
-    secrets: inherit
     with:
       path: 'src/main/resources/openapi/openapi.yaml'
 
