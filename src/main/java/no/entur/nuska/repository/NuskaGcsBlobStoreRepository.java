@@ -41,7 +41,6 @@ public class NuskaGcsBlobStoreRepository
 
       if (latestBlob.isPresent()) {
         LOGGER.debug("Most recent file: {}", latestBlob.get().getName());
-        BlobStoreHelper.validateBlob(latestBlob.get());
         return new NuskaByteArrayResource(
           latestBlob.get().getContent(),
           latestBlob.get().getName()
