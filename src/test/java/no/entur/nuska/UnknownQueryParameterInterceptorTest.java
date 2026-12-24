@@ -1,25 +1,29 @@
 package no.entur.nuska;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import no.entur.nuska.config.WebMvcConfig;
-import no.entur.nuska.model.NetexDsjVariant;
 import no.entur.nuska.security.NuskaAuthorizationService;
 import no.entur.nuska.service.NisabaBlobStoreService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.core.io.ByteArrayResource;
+import org.springframework.http.ResponseEntity;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.handler.MappedInterceptor;
 
 class UnknownQueryParameterInterceptorTest {
+
+  private static final String DECLARED_PARAMETER_PATH =
+    "/timetable-data/declared-parameter";
 
   private MockMvc mockMvc;
 
@@ -28,7 +32,7 @@ class UnknownQueryParameterInterceptorTest {
     NisabaBlobStoreService blobStoreService = mock(
       NisabaBlobStoreService.class
     );
-    when(blobStoreService.getLatestBlob(eq("rut"), any(NetexDsjVariant.class)))
+    when(blobStoreService.getLatestBlob("rut"))
       .thenReturn(
         new ByteArrayResource(new byte[0]) {
           @Override
@@ -43,7 +47,7 @@ class UnknownQueryParameterInterceptorTest {
     );
     mockMvc =
       MockMvcBuilders
-        .standaloneSetup(controller)
+        .standaloneSetup(controller, new DeclaredParameterController())
         .addInterceptors(
           new MappedInterceptor(
             WebMvcConfig.QUERY_PARAMETER_CHECK_INCLUDED_PATHS,
@@ -57,10 +61,7 @@ class UnknownQueryParameterInterceptorTest {
   @Test
   void testDeclaredParameterIsAccepted() throws Exception {
     mockMvc
-      .perform(
-        get("/timetable-data/datasets/rut/latest")
-          .param("dsjcompatibility", "new")
-      )
+      .perform(get(DECLARED_PARAMETER_PATH).param("filter", "abc"))
       .andExpect(status().isOk());
   }
 
@@ -74,14 +75,11 @@ class UnknownQueryParameterInterceptorTest {
   @Test
   void testParameterWithWrongCaseIsRejected() throws Exception {
     mockMvc
-      .perform(
-        get("/timetable-data/datasets/rut/latest")
-          .param("dsjCompatibility", "new")
-      )
+      .perform(get(DECLARED_PARAMETER_PATH).param("Filter", "abc"))
       .andExpect(status().isBadRequest())
       .andExpect(result ->
         assertEquals(
-          "Unknown query parameter: 'dsjCompatibility'",
+          "Unknown query parameter: 'Filter'",
           result.getResolvedException().getMessage()
         )
       );
@@ -99,5 +97,20 @@ class UnknownQueryParameterInterceptorTest {
     mockMvc
       .perform(get("/timetable-data/openapi.yaml").param("v", "123"))
       .andExpect(status().isOk());
+  }
+
+  /**
+   * No endpoint of the timetable API declares a query parameter: this endpoint stands in for one
+   * that does.
+   */
+  @RestController
+  static class DeclaredParameterController {
+
+    @GetMapping(DECLARED_PARAMETER_PATH)
+    ResponseEntity<Void> get(
+      @RequestParam(name = "filter", required = false) String filter
+    ) {
+      return ResponseEntity.ok().build();
+    }
   }
 }

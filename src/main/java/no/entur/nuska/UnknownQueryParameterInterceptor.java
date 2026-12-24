@@ -15,8 +15,8 @@ import org.springframework.web.servlet.HandlerInterceptor;
  * Reject requests carrying query parameters that are not declared by the target endpoint.
  * <p>
  * Spring silently ignores unknown query parameters, and parameter names are case-sensitive: a
- * client sending {@code dsjCompatibility} instead of {@code dsjcompatibility} would otherwise
- * receive the default variant of the dataset without noticing the mistake.
+ * client sending a misspelled or unsupported parameter would otherwise receive a response that
+ * does not take it into account, without noticing the mistake.
  */
 public class UnknownQueryParameterInterceptor implements HandlerInterceptor {
 

@@ -3,7 +3,6 @@ package no.entur.nuska;
 import java.time.ZoneOffset;
 import java.util.List;
 import no.entur.nuska.model.DatasetImport;
-import no.entur.nuska.model.NetexDsjVariant;
 import no.entur.nuska.rest.openapi.api.TimetableDataApi;
 import no.entur.nuska.rest.openapi.model.NetexImport;
 import no.entur.nuska.security.NuskaAuthorizationService;
@@ -57,19 +56,17 @@ class NuskaController implements TimetableDataApi {
   public ResponseEntity<Resource> getDataset(
     String codespace,
     String importKey,
-    String dsjCompatibility,
     String acceptHeader
   ) {
-    return downloadDataset(codespace, importKey, dsjCompatibility);
+    return downloadDataset(codespace, importKey);
   }
 
   @Override
   public ResponseEntity<Resource> getLatestDataset(
     String codespace,
-    String dsjCompatibility,
     String acceptHeader
   ) {
-    return downloadDataset(codespace, null, dsjCompatibility);
+    return downloadDataset(codespace, null);
   }
 
   @Override
@@ -115,25 +112,22 @@ class NuskaController implements TimetableDataApi {
 
   private ResponseEntity<Resource> downloadDataset(
     String codespace,
-    String importKey,
-    String dsjCompatibility
+    String importKey
   ) {
     new RequestValidator(codespace, importKey).validate();
-    NetexDsjVariant variant = NetexDsjVariant.resolve(dsjCompatibility);
 
     LOGGER.info(
-      "Received request to download timetable data for codespace '{}' (dsjcompatibility={})",
-      codespace,
-      dsjCompatibility
+      "Received request to download timetable data for codespace '{}'",
+      codespace
     );
 
     try {
       authorizationService.verifyBlockViewerPrivileges(codespace);
       ByteArrayResource blob;
       if (importKey != null) {
-        blob = blobStoreService.getBlob(codespace, importKey, variant);
+        blob = blobStoreService.getBlob(codespace, importKey);
       } else {
-        blob = blobStoreService.getLatestBlob(codespace, variant);
+        blob = blobStoreService.getLatestBlob(codespace);
       }
       if (blob != null) {
         if (importKey == null) {
